@@ -13,6 +13,7 @@ import type { CustomDrink } from '@/shared/schema';
 import { fetchAllowedByType, filterByAllowedProducts } from '@/lib/allowed-bottles';
 import { deductBottleDoses } from '@/lib/deduct-bottle-doses';
 import { TierBottleCarousel, type AvailableBottleWithTier, type SelectedBottleEntry } from './TierBottleCarousel';
+import { consumeEnergyDose } from '@/lib/pos-ops';
 
 interface AvailableBottle extends AvailableBottleWithTier {}
 interface SelectedBottle extends SelectedBottleEntry {}
@@ -297,11 +298,8 @@ export function CopaoModal({ open, onOpenChange, onAddCustomDrink }: CopaoModalP
     // Energético em garrafa (BALY / BIG BOSS): consome 1 dose de 400ml por copão,
     // auto-abrindo nova garrafa do estoque se a atual esvaziar.
     if (selectedEnergetico.type === 'garrafa' && selectedEnergetico.productId !== '__none__') {
-      const { error } = await supabase.rpc('auto_consume_energy_dose', {
-        p_product_id: selectedEnergetico.productId,
-        p_doses: quantity,
-      });
-      if (error) { toast({ title: `Erro ao consumir ${selectedEnergetico.name}: ${error.message}`, variant: 'destructive' }); return false; }
+      const error = await consumeEnergyDose(selectedEnergetico.productId, quantity);
+      if (error) { toast({ title: `Erro ao consumir ${selectedEnergetico.name}: ${error}`, variant: 'destructive' }); return false; }
     }
     queryClient.invalidateQueries({ queryKey: ['open-bottles-kitchen'] });
     queryClient.invalidateQueries({ queryKey: ['open-bottles-prep'] });

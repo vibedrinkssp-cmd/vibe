@@ -12,6 +12,7 @@ import { queryClient } from '@/lib/queryClient';
 import { PixQRCodeModal } from '@/components/PixQRCodeModal';
 import { cashClosedToast } from '@/lib/cash-session-error';
 import { OpenCashButton } from '@/components/cash/OpenCashButton';
+import { registerCashWithdrawal } from '@/lib/pos-ops';
 
 interface SaqDepModalProps {
   open: boolean;
@@ -70,14 +71,8 @@ export function SaqDepModal({ open, onOpenChange }: SaqDepModalProps) {
   const canSubmit = isCashOpen && isValidAmount && hasEnoughCash;
 
   const registerTransaction = async () => {
-    const { error } = await supabase.rpc('create_cash_transaction', {
-      p_type: 'saque',
-      p_amount: amount,
-      p_payment_method: paymentMethod,
-      p_responsible: 'PDV',
-      p_notes: notes || null,
-    } as any);
-    if (error) throw error;
+    const error = await registerCashWithdrawal(amount, paymentMethod, notes || null);
+    if (error) throw new Error(error);
   };
 
   const invalidateAndClose = () => {

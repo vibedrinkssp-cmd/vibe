@@ -13,6 +13,7 @@ import { queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { deductBottleDose } from '@/lib/deduct-bottle-doses';
 import type { OrderItem, Product } from '@/shared/schema';
+import { deductProductStock } from '@/lib/pos-ops';
 
 interface OpenBottle {
   id: string;
@@ -145,11 +146,8 @@ export function PrepIngredientModal({
           const err = await deductBottleDose(item.bottleId, item.quantity);
           if (err) throw new Error(`Garrafa ${item.name}: ${err}`);
         } else {
-          const { error } = await supabase.rpc('deduct_product_stock', {
-            p_product_id: item.productId,
-            p_quantity: item.quantity,
-          });
-          if (error) throw new Error(`Estoque ${item.name}: ${error.message}`);
+          const error = await deductProductStock(item.productId, item.quantity);
+          if (error) throw new Error(`Estoque ${item.name}: ${error}`);
         }
       }
 

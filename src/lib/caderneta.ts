@@ -51,7 +51,7 @@ type GatewayResponse<T> = T & {
  * 2. Admin/Manager session token (localStorage)
  * 3. Auth context token (localStorage)
  */
-function resolveSessionToken(explicitToken: string | null): string | null {
+export function resolveSessionToken(explicitToken: string | null): string | null {
   if (explicitToken) return explicitToken;
 
   // Try admin session (Manager panel stores its own token)

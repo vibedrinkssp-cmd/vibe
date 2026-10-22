@@ -16,6 +16,8 @@ import type { Product } from '@/shared/schema';
 import { TierBottleCarousel, type AvailableBottleWithTier } from './TierBottleCarousel';
 import type { CustomDrink } from '@/shared/schema';
 import { DrinkRecipeReview } from './DrinkRecipeReview';
+import { consumeEnergyDose, deductProductStock } from '@/lib/pos-ops';
+
 
 interface OpenBottle {
   id: string;
@@ -394,19 +396,13 @@ export function CustomDrinkModal({ open, onOpenChange, drinkType, onAddCustomDri
             toast({ title: `Produto ${productName} não cadastrado`, variant: 'destructive' });
             return false;
           }
-          const { error } = await supabase.rpc('auto_consume_energy_dose', {
-            p_product_id: prod.id,
-            p_doses: qty,
-          });
-          if (error) { toast({ title: `Erro ao consumir ${selectedEnergetico.name}: ${error.message}`, variant: 'destructive' }); return false; }
+          const error = await consumeEnergyDose(prod.id, qty);
+          if (error) { toast({ title: `Erro ao consumir ${selectedEnergetico.name}: ${error}`, variant: 'destructive' }); return false; }
         }
       } else if (selectedEnergetico.kind === 'can') {
         // Paid can – deduct from product stock
-        const { error } = await supabase.rpc('deduct_product_stock', {
-          p_product_id: selectedEnergetico.product.id,
-          p_quantity: qty,
-        });
-        if (error) { toast({ title: `Erro ao deduzir estoque de ${selectedEnergetico.product.name}: ${error.message}`, variant: 'destructive' }); return false; }
+        const error = await deductProductStock(selectedEnergetico.product.id, qty);
+        if (error) { toast({ title: `Erro ao deduzir estoque de ${selectedEnergetico.product.name}: ${error}`, variant: 'destructive' }); return false; }
       }
       queryClient.invalidateQueries({ queryKey: ['open-bottles-kitchen'] });
       queryClient.invalidateQueries({ queryKey: ['open-bottles-prep'] });

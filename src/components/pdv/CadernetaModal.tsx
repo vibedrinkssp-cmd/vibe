@@ -14,6 +14,7 @@ import { prepareCadernetaOrder } from './caderneta-order-utils';
 import { parseLooseCigarettePackId, stripLooseCigaretteMarker } from './loose-cigarette-utils';
 import { parseNumeric } from '@/lib/format-utils';
 import type { Product, CustomDrink } from '@/shared/schema';
+import { sellLooseCigarette } from '@/lib/pos-ops';
 
 interface CartItem {
   product: Product;
@@ -114,10 +115,7 @@ export function CadernetaModal({ open, onOpenChange, cart, customDrinks = [], to
       // Decrement open_packs for each loose cigarette item (no order_id in caderneta flow)
       for (const lc of looseCigConsumptions) {
         try {
-          const { error: rpcErr } = await supabase.rpc('sell_loose_cigarette', {
-            p_pack_id: lc.packId,
-            p_quantity: lc.quantity,
-          });
+          const rpcErr = await sellLooseCigarette(lc.packId, lc.quantity);
           if (rpcErr) console.error('[Caderneta] sell_loose_cigarette failed', lc, rpcErr);
         } catch (err) {
           console.error('[Caderneta] sell_loose_cigarette exception', lc, err);

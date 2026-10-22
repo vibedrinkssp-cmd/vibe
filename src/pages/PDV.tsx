@@ -82,6 +82,7 @@ import { returnBottleDoses, returnManyBottleDoses } from '@/lib/deduct-bottle-do
 import { PanelSwitcher } from '@/components/admin/PanelSwitcher';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useVisualViewportHeight } from '@/hooks/use-visual-viewport-height';
+import { sellLooseCigarette } from '@/lib/pos-ops';
 interface CartItem {
   product: Product;
   quantity: number;
@@ -916,13 +917,10 @@ export default function PDV() {
     const failures: string[] = [];
     for (const it of looseItems) {
       try {
-        const { error } = await supabase.rpc('sell_loose_cigarette', {
-          p_pack_id: it.packId,
-          p_quantity: it.quantity,
-        });
+        const error = await sellLooseCigarette(it.packId, it.quantity);
         if (error) {
           console.error('[PDV] sell_loose_cigarette failed', it, error);
-          failures.push(error.message || 'falha ao decrementar maço');
+          failures.push(error || 'falha ao decrementar maço');
         }
       } catch (err) {
         console.error('[PDV] sell_loose_cigarette exception', it, err);
