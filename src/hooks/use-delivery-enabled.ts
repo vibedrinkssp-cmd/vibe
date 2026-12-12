@@ -18,8 +18,9 @@ export function useDeliveryEnabled(): { deliveryEnabled: boolean; isLoading: boo
   const { data, isLoading } = useQuery({
     queryKey: DELIVERY_ENABLED_KEY,
     queryFn: fetchDeliveryEnabled,
-    staleTime: 0,
-    refetchInterval: 15_000,
+    // O canal realtime abaixo já avisa quando muda; o polling é só rede de segurança.
+    staleTime: 30_000,
+    refetchInterval: 60_000,
     refetchOnWindowFocus: true,
   });
 

@@ -14,7 +14,7 @@ import { isExternalOrder } from '@/lib/external-platforms';
 import type { OrderWithDetails } from '../shared';
 
 export function DeliveryTab() {
-  const { data: orders = [] } = useAdminOrders({ refetchInterval: 5000 });
+  const { data: orders = [] } = useAdminOrders({ refetchInterval: 15000 });
   const { data: users = [] } = useAdminUsers();
   const { data: motoboys = [] } = useAdminMotoboys();
   const { data: addresses = [] } = useAdminAddresses();

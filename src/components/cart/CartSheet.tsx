@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { useCart } from '@/lib/cart';
 import { useAuth } from '@/lib/auth';
 import { useDeliveryEnabled } from '@/hooks/use-delivery-enabled';
-import { PickupOnlyNotice } from '@/components/PickupOnlyNotice';
+import { StoreUnavailableNotice } from '@/components/StoreUnavailableNotice';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ensureImageUrl } from '@/lib/supabase';
@@ -382,7 +382,7 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
                   ⓘ Frete será calculado e somado na finalização do pedido
                 </p>
               ) : (
-                <PickupOnlyNotice variant="compact" />
+                <StoreUnavailableNotice variant="compact" />
               )}
 
               <div className="flex gap-3">
@@ -397,10 +397,11 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
                 <Button
                   className="flex-1 h-12 min-h-[48px] font-bold text-base"
                   onClick={handleCheckout}
+                  disabled={!deliveryEnabled}
                   data-testid="button-checkout"
                 >
-                  Finalizar Pedido
-                  <ArrowRight className="h-5 w-5 ml-2" />
+                  {deliveryEnabled ? 'Finalizar Pedido' : 'Pagamento indisponível'}
+                  {deliveryEnabled && <ArrowRight className="h-5 w-5 ml-2" />}
                 </Button>
               </div>
             </div>

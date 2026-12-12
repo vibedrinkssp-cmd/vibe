@@ -22,7 +22,7 @@ import { supabase } from '@/integrations/supabase/client-safe';
 import { startCardCheckout } from '@/lib/mp-checkout';
 // mapSettings no longer needed - using get_store_info RPC
 import { STORE_INFO } from '@/lib/business-hours';
-import { PickupOnlyNotice } from '@/components/PickupOnlyNotice';
+import { StoreUnavailableNotice } from '@/components/StoreUnavailableNotice';
 import { DeliveryMap } from '@/components/location/DeliveryMap';
 import { DeliveryEstimate } from '@/components/location/DeliveryEstimate';
 import { PixQRCodeModal } from '@/components/PixQRCodeModal';
@@ -489,6 +489,8 @@ export default function Checkout() {
   const handlePlaceOrder = async () => {
     // Trava única: bloqueia clique se mutation pending OU se PIX já está sendo criado
     if (createOrderMutation.isPending || isCreatingPixOrder) return;
+    // Sem entrega não há pagamento online (evita cliente pagar e pedir reembolso).
+    if (deliveryUnavailable) return;
 
     if (!isPickup && !addressConfirmed) {
       toast({
@@ -684,6 +686,21 @@ export default function Checkout() {
   // Use saved address or require it to be filled
   const finalAddress = address || { street: '', number: '', complement: '', neighborhood: '', city: 'Sao Paulo', state: 'SP', zipCode: '', notes: '' };
 
+  // Entregas desligadas: bloqueia o pagamento e manda o cliente comprar no balcão.
+  if (deliveryUnavailable) {
+    return (
+      <div className="min-h-screen bg-background py-8 px-4 pb-safe-area">
+        <div className="max-w-xl mx-auto space-y-6">
+          <Button variant="ghost" className="text-primary" onClick={() => navigate('/')} data-testid="button-back">
+            <ArrowLeft className="h-5 w-5 mr-2" />
+            Voltar ao cardapio
+          </Button>
+          <StoreUnavailableNotice address={settings?.storeAddress} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background py-8 px-4 pb-safe-area overflow-x-hidden">
       <div className="max-w-4xl mx-auto pb-8">
@@ -696,12 +713,6 @@ export default function Checkout() {
           <ArrowLeft className="h-5 w-5 mr-2" />
           Voltar ao cardapio
         </Button>
-
-        {deliveryUnavailable && (
-          <div className="mb-6 overflow-hidden rounded-xl">
-            <PickupOnlyNotice />
-          </div>
-        )}
 
         <h1 className="font-serif text-3xl text-primary mb-8">Finalizar Pedido</h1>
 

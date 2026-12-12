@@ -120,7 +120,7 @@ export default function Log() {
 
   const { data: orders = [], isLoading } = useOrders({
     enabled: isAuthorized,
-    refetchInterval: 7000,
+    refetchInterval: 20000,
     useLogRpc: true,
   });
 
@@ -130,7 +130,7 @@ export default function Log() {
   const orderIds = useMemo(() => orders.map(o => o.id), [orders]);
   const { data: orderItems = [] } = useOrderItems(orderIds, {
     enabled: isAuthorized && orders.length > 0,
-    refetchInterval: 7000,
+    refetchInterval: 20000,
     useAdminRpc: true,
   });
 

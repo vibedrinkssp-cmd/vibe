@@ -152,7 +152,7 @@ export default function Kitchen() {
   // polling at 8s is a safety net (was 5s with duplicate channels)
   const { data: orders = [], isLoading, isError, refetch } = useOrders({
     enabled: isAuthorized,
-    refetchInterval: 8000,
+    refetchInterval: 20000, // realtime invalida ao entrar/mudar pedido; polling é só rede de segurança
     useKitchenRpc: true,
   });
 

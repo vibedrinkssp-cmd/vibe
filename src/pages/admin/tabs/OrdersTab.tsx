@@ -144,7 +144,7 @@ export function OrdersTab() {
     onDisconnected: () => setIsRealtimeConnected(false),
   });
 
-  const { data: orders = [], isLoading } = useAdminOrders({ refetchInterval: 15000 });
+  const { data: orders = [], isLoading } = useAdminOrders({ refetchInterval: 30000 });
   const { data: users = [], isLoading: isLoadingUsers, isFetching: isFetchingUsers, error: usersError } = useAdminUsers();
   const { data: motoboysData = [] } = useAdminMotoboys();
   const assignMotoboyMutation = useAssignMotoboy();
