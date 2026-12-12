@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
-import { useStoreOpenNow } from '@/lib/store-hours';
+import { useStoreOpenNow, storeHoursLabel } from '@/lib/store-hours';
 import { FixedHeader } from '@/components/layout/FixedHeader';
 import { FixedBottomBar } from '@/components/layout/FixedBottomBar';
 import { ChevronDown, Search, X } from 'lucide-react';
@@ -175,7 +175,7 @@ export default function Home() {
         {!storeOpen && (
           <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 px-4 py-3 flex items-center gap-2 justify-center text-sm font-medium text-center" data-testid="banner-loja-fechada">
             <Store className="h-4 w-4 shrink-0" />
-            Loja fechada no momento — abrimos das 14h às 05h (fechado às terças)
+            Loja fechada no momento — abrimos das {storeHoursLabel()}
           </div>
         )}
         {isDeliveryUnavailable && <PickupOnlyNotice />}
