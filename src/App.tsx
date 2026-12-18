@@ -12,6 +12,7 @@ import { CartProvider } from "@/lib/cart";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SplashScreen } from "@/components/SplashScreen";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
+import { ServiceRestrictedBanner } from "@/components/ServiceRestrictedBanner";
 import { ensureNotificationSoundUnlockListeners } from "@/lib/notification-sound-engine";
 import { useVisitorTracking } from "@/hooks/use-visitor-tracking";
 import {
@@ -138,6 +139,7 @@ function App() {
                   <RouteProviderShell />
                 </BrowserRouter>
               )}
+              <ServiceRestrictedBanner />
               <Toaster />
               <DialogHost />
               <SonnerToaster position="top-center" richColors duration={4000} />
