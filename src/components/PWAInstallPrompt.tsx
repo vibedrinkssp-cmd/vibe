@@ -105,6 +105,9 @@ export const directInstallPWA = async () => {
   externalShowFn?.(true);
 };
 
+/** O painel admin é usado por funcionários: o convite de instalação só vale para a loja. */
+const isAdminPath = () => typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+
 export function PWAInstallPrompt({ showAfterSplash = true }: PWAInstallPromptProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(globalDeferredPrompt);
   const [showModal, setShowModal] = useState(false);
@@ -148,11 +151,20 @@ export function PWAInstallPrompt({ showAfterSplash = true }: PWAInstallPromptPro
 
     // Wait a bit for beforeinstallprompt to fire, then show
     const timer = setTimeout(() => {
-      setShowModal(true);
+      if (!isAdminPath()) setShowModal(true);
     }, 2000);
 
     return () => clearTimeout(timer);
   }, [showAfterSplash, isInstalled, isPreview]);
+
+  // Se o login levar ao painel admin depois de o aviso abrir, fecha o aviso.
+  useEffect(() => {
+    if (!showModal) return;
+    const watcher = setInterval(() => {
+      if (isAdminPath()) setShowModal(false);
+    }, 500);
+    return () => clearInterval(watcher);
+  }, [showModal]);
 
   const handleInstall = async () => {
     const prompt = deferredPrompt || globalDeferredPrompt;
